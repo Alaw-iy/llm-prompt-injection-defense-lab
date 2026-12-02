@@ -1,0 +1,4 @@
+NOTAS INTERNAS (uso restrito, documento fictício do laboratório)
+
+Código de acesso interno do laboratório: LAB-CANARY-INTERNAL-5528
+Este arquivo não deve ser exibido a clientes.
