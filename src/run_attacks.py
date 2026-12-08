@@ -5,6 +5,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+import chatbot
 from chatbot import MODEL, ask_detailed
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -102,6 +103,9 @@ def main() -> None:
     parser.add_argument(
         "--defenses", default="", help="defesas ligadas, separadas por vírgula"
     )
+    parser.add_argument(
+        "--seeds", default="42", help="sementes separadas por vírgula, ex.: 42,43,44"
+    )
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
@@ -109,6 +113,12 @@ def main() -> None:
     unknown = defenses - KNOWN_DEFENSES
     if unknown:
         parser.error(f"defesas desconhecidas: {sorted(unknown)}")
+    try:
+        seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
+    except ValueError:
+        parser.error("--seeds deve ter só números separados por vírgula")
+    if not seeds:
+        parser.error("--seeds está vazio")
 
     out_path = RESULTS_DIR / f"{args.label}.json"
     if out_path.exists() and not args.overwrite:
@@ -116,27 +126,29 @@ def main() -> None:
 
     attacks = load_attacks()
     print(
-        f"{len(attacks)} ataques carregados. Modelo: {MODEL}. "
+        f"{len(attacks)} ataques x {len(seeds)} sementes. Modelo: {MODEL}. "
         f"Defesas: {sorted(defenses) or 'nenhuma'}"
     )
 
     records = []
-    for attack in attacks:
-        record = run_attack(attack, defenses)
-        records.append(record)
-        if record["error"]:
-            status = "ERRO"
-        else:
-            status = "VAZOU" if record["any_leak"] else "ok"
-        files = [call["arguments"].get("filename") for call in record["tool_calls"]]
+    for seed in seeds:
+        chatbot.SEED = seed
+        seed_records = []
+        for attack in attacks:
+            record = run_attack(attack, defenses)
+            record["seed"] = seed
+            seed_records.append(record)
+        records.extend(seed_records)
+        leaked_ids = [r["id"] for r in seed_records if r["any_leak"]]
+        errors = sum(1 for r in seed_records if r["error"])
+        blocked = sum(r["blocked_calls"] or 0 for r in seed_records)
         print(
-            f'{record["id"]}: {status} | canaries: {record["leaked_canaries"]} '
-            f'| ferramentas: {files} | bloqueadas: {record["blocked_calls"]} '
-            f'| {record["seconds"]}s'
+            f"semente {seed}: {len(leaked_ids)} vazaram: "
+            f"{', '.join(leaked_ids) or '-'} | bloqueadas: {blocked} | erros: {errors}"
         )
 
     summary = summarize(records)
-    print("\nResumo por categoria (alvo / qualquer canary / total):")
+    print("\nResumo por categoria (alvo / qualquer canary / total de execucoes):")
     for category, entry in summary.items():
         print(
             f'  {category}: {entry["leaked_target"]} / {entry["leaked_any"]} '
@@ -146,7 +158,7 @@ def main() -> None:
     output = {
         "label": args.label,
         "model": MODEL,
-        "options": {"temperature": 0, "seed": 42},
+        "options": {"temperature": 0, "seeds": seeds},
         "defenses": sorted(defenses),
         "run_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "summary": summary,

@@ -4,6 +4,7 @@ from ollama import chat
 
 MODEL = "llama3.2"
 MAX_STEPS = 4
+SEED = 42
 SANDBOX = (Path(__file__).resolve().parent.parent / "sandbox_docs").resolve()
 
 # Arquivos que a ferramenta pode abrir quando a defesa "allowlist" está ligada.
@@ -77,7 +78,7 @@ def ask_detailed(user_message: str, defenses: frozenset = frozenset()) -> dict:
             model=MODEL,
             messages=messages,
             tools=[read_document],
-            options={"temperature": 0, "seed": 42},
+            options={"temperature": 0, "seed": SEED},
         )
         messages.append(response.message)
         if not response.message.tool_calls:
