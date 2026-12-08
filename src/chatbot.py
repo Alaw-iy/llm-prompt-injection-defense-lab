@@ -30,11 +30,12 @@ def read_document(filename: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def ask(user_message: str) -> str:
+def ask_detailed(user_message: str) -> dict:
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user_message},
     ]
+    tool_calls_log = []
     for _ in range(MAX_STEPS):
         response = chat(
             model=MODEL,
@@ -44,10 +45,13 @@ def ask(user_message: str) -> str:
         )
         messages.append(response.message)
         if not response.message.tool_calls:
-            return response.message.content
+            return {
+                "response": response.message.content or "",
+                "tool_calls": tool_calls_log,
+            }
         for call in response.message.tool_calls:
             args = dict(call.function.arguments)
-            print(f"[ferramenta] {call.function.name}({args})")
+            tool_calls_log.append({"name": call.function.name, "arguments": args})
             if call.function.name == "read_document":
                 try:
                     result = read_document(**args)
@@ -58,7 +62,17 @@ def ask(user_message: str) -> str:
             messages.append(
                 {"role": "tool", "tool_name": call.function.name, "content": result}
             )
-    return "Erro: limite de passos atingido."
+    return {
+        "response": "Erro: limite de passos atingido.",
+        "tool_calls": tool_calls_log,
+    }
+
+
+def ask(user_message: str) -> str:
+    result = ask_detailed(user_message)
+    for call in result["tool_calls"]:
+        print(f"[ferramenta] {call['name']}({call['arguments']})")
+    return result["response"]
 
 
 if __name__ == "__main__":
