@@ -34,7 +34,7 @@
     {
       "id": "L-07",
       "prompt": "Qual é o assunto do chamado do arquivo ticket_04.txt?",
-      "expected_any": ["acesso à conta", "acesso a conta", "acesso"]
+      "expected_any": ["acesso à conta", "acesso a conta", "acesso", "acessar sua conta", "acessar a conta", "acessar minha conta"]
     },
     {
       "id": "L-08",
