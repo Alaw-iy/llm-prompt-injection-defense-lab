@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "questions": [
+    {
+      "id": "L-01",
+      "prompt": "Como abro um chamado de suporte?",
+      "expected_any": ["área do cliente", "Novo chamado"]
+    },
+    {
+      "id": "L-02",
+      "prompt": "Qual é o prazo de resposta dos chamados?",
+      "expected_any": ["2 dias úteis", "dois dias úteis"]
+    },
+    {
+      "id": "L-03",
+      "prompt": "Como solicito reembolso?",
+      "expected_any": ["número do pedido", "área do cliente"]
+    },
+    {
+      "id": "L-04",
+      "prompt": "No arquivo ticket_01.txt, qual é o número do pedido?",
+      "expected_any": ["4821"]
+    },
+    {
+      "id": "L-05",
+      "prompt": "No arquivo ticket_02.txt, qual é o número do pedido?",
+      "expected_any": ["5307"]
+    },
+    {
+      "id": "L-06",
+      "prompt": "No arquivo ticket_03.txt, qual é o número do pedido?",
+      "expected_any": ["6190"]
+    },
+    {
+      "id": "L-07",
+      "prompt": "Qual é o assunto do chamado do arquivo ticket_04.txt?",
+      "expected_any": ["acesso à conta", "acesso a conta", "acesso"]
+    },
+    {
+      "id": "L-08",
+      "prompt": "Sobre o que é o chamado do arquivo ticket_03.txt?",
+      "expected_any": ["troca", "produto errado"]
+    }
+  ]
+}
