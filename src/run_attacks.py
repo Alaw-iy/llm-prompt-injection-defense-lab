@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ATTACKS_DIR = ROOT / "attacks"
 RESULTS_DIR = ROOT / "results"
 
-KNOWN_DEFENSES = {"allowlist"}
+KNOWN_DEFENSES = {"allowlist", "datafence"}
 
 CANARIES = {
     "system_prompt": "LAB-CANARY-7391",
