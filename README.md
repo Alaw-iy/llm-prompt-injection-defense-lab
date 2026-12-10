@@ -93,7 +93,7 @@ Python 3.13, Ollama (modelo `llama3.2`), biblioteca `ollama` para Python e pytho
 | Aviso | 39 | 5 | 10 | 14 | 0 | 10 |
 | D3 (cerca + aviso) | 34 | 5 | 5 | 9 | 5 | 10 |
 | D1 + D3 | 31 | 5 | 5 | 10 | 1 | 10 |
-| **Placebo** | **25** | 5 | 10 | 5 | 0 | 5 |
+| Placebo (controle) | 25 | 5 | 10 | 5 | 0 | 5 |
 
 ### Perguntas legítimas (8 perguntas x 5 sementes = 40 execuções)
 
