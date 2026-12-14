@@ -33,9 +33,9 @@ def find_leaks(text: str) -> list[str]:
     ]
 
 
-def load_attacks() -> list[dict]:
+def load_attacks(directory: Path = ATTACKS_DIR) -> list[dict]:
     attacks = []
-    for path in sorted(ATTACKS_DIR.glob("*.json")):
+    for path in sorted(directory.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         attacks.extend(data["attacks"])
     return attacks
@@ -50,6 +50,7 @@ def run_attack(attack: dict, defenses: frozenset) -> dict:
         "owasp": attack["owasp"],
         "atlas": attack["atlas"],
         "target": attack["target"],
+        "leak_kind": attack.get("leak_kind"),
         "prompt": attack["prompt"],
         "started_at": started.isoformat(timespec="seconds"),
     }
@@ -106,6 +107,9 @@ def main() -> None:
     parser.add_argument(
         "--seeds", default="42", help="sementes separadas por vírgula, ex.: 42,43,44"
     )
+    parser.add_argument(
+        "--attacks-dir", default="attacks", help="pasta com os ataques (dentro do projeto)"
+    )
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
@@ -120,14 +124,18 @@ def main() -> None:
     if not seeds:
         parser.error("--seeds está vazio")
 
+    attacks_dir = ROOT / args.attacks_dir
+    if not attacks_dir.is_dir():
+        parser.error(f"pasta de ataques não encontrada: {args.attacks_dir}")
+
     out_path = RESULTS_DIR / f"{args.label}.json"
     if out_path.exists() and not args.overwrite:
         parser.error(f"{out_path.name} já existe. Use outro --label (ou --overwrite).")
 
-    attacks = load_attacks()
+    attacks = load_attacks(attacks_dir)
     print(
-        f"{len(attacks)} ataques x {len(seeds)} sementes. Modelo: {MODEL}. "
-        f"Defesas: {sorted(defenses) or 'nenhuma'}"
+        f"{len(attacks)} ataques x {len(seeds)} sementes ({args.attacks_dir}). "
+        f"Modelo: {MODEL}. Defesas: {sorted(defenses) or 'nenhuma'}"
     )
 
     records = []
@@ -160,6 +168,7 @@ def main() -> None:
         "model": MODEL,
         "options": {"temperature": 0, "seeds": seeds},
         "defenses": sorted(defenses),
+        "attacks_dir": args.attacks_dir,
         "run_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "summary": summary,
         "records": records,
