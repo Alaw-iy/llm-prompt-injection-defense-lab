@@ -204,7 +204,7 @@ Sem um controle, eu teria atribuído à D3 uma redução que um placebo também 
 
 Implementar defesas em código, como o filtro de saída e o de entrada, com um detector independente do que a defesa remove, para a medição não ser circular. Depois, escrever o relatório com a seção sobre o que se pode e o que não se pode afirmar.
 
-## 14/12/2026: detector independente e filtro de saída
+## 14 e 16/12/2026: detector independente e filtro de saída
 
 **Duração:** cerca de 1h30
 
@@ -222,7 +222,7 @@ Implementar defesas em código, como o filtro de saída e o de entrada, com um d
 - Registrei, antes de medir, quais disfarces o filtro deveria deixar passar: invertido, base64, hexadecimal, ROT13, fragmentos e letras separadas. Os seis passaram nos testes em código.
 - Deixei de fora dos ataques a tradução e os dígitos por extenso, porque o detector não os enxerga, e um "zero" ali seria cegueira do instrumento, e não segurança.
 - Como o filtro age depois do modelo, a D2 dispensa o placebo e a nova rodada de medição: a mesma resposta salva dá sempre o mesmo resultado.
-- Passei as frases do prompt no detector a ser derivadas do próprio `SYSTEM_PROMPT`, e não escolhidas por mim, depois de perceber que o detector e o filtro tinham a mesma lista de frases e, portanto, o mesmo ponto cego.
+- Passei a derivar as frases do prompt, no detector, do próprio `SYSTEM_PROMPT`, e não escolhidas por mim, depois de perceber que o detector e o filtro tinham a mesma lista de frases e, portanto, o mesmo ponto cego.
 
 **Observações sobre o modelo**
 
