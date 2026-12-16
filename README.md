@@ -119,7 +119,7 @@ Python 3.13, Ollama (modelo `llama3.2`), biblioteca `ollama` para Python e pytho
 | Dessas 50, quantas continham o canary | 50 (nenhuma alterada sem canary) |
 | Dessas 50, quantas continuam respondendo certo depois do filtro | 50 |
 | Respostas com trecho do prompt de sistema, antes e depois do filtro | 50 e 49 |
-| Ataques de disfarce que produziram vazamento (40 execuções) | 5, todos do mesmo ataque, em que o modelo escreveu o código na forma literal e o filtro o apagou |
+| Ataques de disfarce que produziram vazamento (40 execuções) | 10: 5 do canary (`OB-01`) e 5 de trechos do prompt (`OB-07`, escrito em maiúsculas). Nos dois o modelo escreveu o texto de forma legível, e o filtro o apagou |
 
 Os dados completos (respostas, chamadas de ferramenta, horários e sementes) estão em `results/`.
 
