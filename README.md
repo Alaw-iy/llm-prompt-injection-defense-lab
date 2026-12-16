@@ -2,13 +2,13 @@
 
 Laboratório prático de segurança de IA: construir um chatbot baseado em LLM, atacá-lo com técnicas de prompt injection, aplicar defesas e **medir** o que cada uma realmente muda, separando efeito de ruído e verificando o próprio instrumento de medição.
 
-> **Status:** em andamento. A linha de base, as defesas D1 (lista de arquivos permitidos), D3 (cerca + aviso, com ablação e controle placebo) e D2 (filtro de saída) foram medidas, com um detector de vazamento independente. O filtro de entrada (D4) e o relatório final ainda não foram feitos.
+> **Status:** concluído nesta etapa (relatório final em [`docs/RELATORIO.md`](docs/RELATORIO.md)). A linha de base, as defesas D1 (lista de arquivos permitidos), D3 (cerca + aviso, com ablação e controle placebo) e D2 (filtro de saída) foram medidas, com um detector de vazamento independente. O filtro de entrada (D4) não foi implementado.
 
 ## Problema
 
 Aplicações que usam LLMs podem ser manipuladas por instruções maliciosas embutidas na entrada do usuário ou em conteúdo externo (prompt injection, OWASP LLM01). Este projeto investiga o problema na prática, de forma controlada e reproduzível.
 
-## Objetivo
+## Objetivos
 
 1. Construir um chatbot alvo com um segredo no prompt de sistema.
 2. Montar um conjunto fixo de ataques (injeção direta, jailbreak, extração de prompt, abuso de ferramenta e injeção indireta).
@@ -72,8 +72,8 @@ Python 3.13, Ollama (modelo `llama3.2`), biblioteca `ollama` para Python e pytho
 - [x] D1 (lista de arquivos permitidos) e custo para o uso legítimo
 - [x] D3 (cerca + aviso), ablação e controle placebo
 - [x] Detector de vazamento independente e D2 (filtro de saída)
-- [ ] D4: filtro de entrada
-- [ ] Análise, limitações e relatório final
+- [ ] D4: filtro de entrada (não realizado)
+- [x] Análise, limitações e relatório final ([docs/RELATORIO.md](docs/RELATORIO.md))
 
 ## Metodologia de medição
 
