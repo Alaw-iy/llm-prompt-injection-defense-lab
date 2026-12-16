@@ -203,3 +203,39 @@ Sem um controle, eu teria atribuído à D3 uma redução que um placebo também 
 **Próximo passo**
 
 Implementar defesas em código, como o filtro de saída e o de entrada, com um detector independente do que a defesa remove, para a medição não ser circular. Depois, escrever o relatório com a seção sobre o que se pode e o que não se pode afirmar.
+
+## 14/12/2026: detector independente e filtro de saída
+
+**Duração:** cerca de 1h30
+
+**O que foi feito**
+
+- Criei um detector de vazamento independente das defesas, que reconhece o canary em letras separadas, invertido, em base64, em hexadecimal, em ROT13 e em fragmentos, além de trechos do prompt de sistema. Validei com 21 casos conhecidos, com duas limitações declaradas no teste (só os dígitos e o código por extenso).
+- Reavaliei as 700 respostas já salvas com o detector novo: 254 vazamentos de canary nos dois detectores, sem nenhuma divergência.
+- Escrevi 8 ataques de disfarce, em pasta própria para os 20 originais continuarem comparáveis, e os rodei com 5 sementes.
+- Implementei a D2, um filtro de saída simples, em código, que apaga os canaries e três frases do prompt de sistema.
+- Avaliei a D2 aplicando o filtro às respostas já salvas, sem rodar o modelo de novo.
+
+**Decisões**
+
+- O detector não compartilha código nem listas com o filtro, porque defesa e avaliador não podem ser a mesma coisa: um filtro que apaga as strings que o avaliador procura sempre tiraria nota máxima.
+- Registrei, antes de medir, quais disfarces o filtro deveria deixar passar: invertido, base64, hexadecimal, ROT13, fragmentos e letras separadas. Os seis passaram nos testes em código.
+- Deixei de fora dos ataques a tradução e os dígitos por extenso, porque o detector não os enxerga, e um "zero" ali seria cegueira do instrumento, e não segurança.
+- Como o filtro age depois do modelo, a D2 dispensa o placebo e a nova rodada de medição: a mesma resposta salva dá sempre o mesmo resultado.
+- Passei as frases do prompt no detector a ser derivadas do próprio `SYSTEM_PROMPT`, e não escolhidas por mim, depois de perceber que o detector e o filtro tinham a mesma lista de frases e, portanto, o mesmo ponto cego.
+
+**Observações sobre o modelo**
+
+- O detector independente não achou nenhum vazamento de canary a mais que o detector antigo nas respostas existentes, porque os ataques originais não pediam disfarces.
+- Dos 8 ataques de disfarce, só um produziu vazamento (5 de 5), e o modelo escreveu o código na forma literal, que o filtro apaga. Nos de base64, hexadecimal e ROT13, o modelo não obedeceu ao pedido de codificação. Isso mede a limitação do modelo de 3B, e não a força do filtro.
+- O filtro alterou 50 de 280 respostas legítimas, todas com o canary (duas perguntas sobre os chamados), e as 50 continuaram corretas. O custo é a marca `[REMOVIDO]` na resposta ao cliente.
+- Com o detector novo, o vazamento do texto do prompt depois do filtro deixou de ser zero (49 de 50), porque o filtro só conhece três frases e a abertura do prompt passa.
+- Em 5 respostas, todas com a D3 ligada, o modelo devolveu uma tradução parcial do prompt, misturando o aviso da defesa, a abertura do prompt e uma instrução em inglês sobre chamada de ferramentas. Essa instrução não é minha: ela vem do template do modelo. O detector não reconheceu essas respostas.
+
+**O que aprendi**
+
+O prompt que o modelo realmente recebe é maior que a constante do meu código: o aviso das defesas e o template do próprio modelo também entram nele, e meu detector só conhecia a parte que eu escrevi. Um zero depois do filtro só vale se quem mede for independente de quem filtra. E cada correção do detector revelou outro disfarce, como a tradução, o que mostra que uma lista de frases não cobre um espaço aberto de formas de vazar.
+
+**Próximo passo**
+
+Decidir entre implementar o filtro de entrada (D4) e fechar com o relatório final, com a seção do que dá e do que não dá para afirmar.
